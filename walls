@@ -1,0 +1,37 @@
+local OUTER_RADIUS = 286
+local WALL_RADIUS = OUTER_RADIUS - 1 -- -1 from the circle location
+local WALL_HEIGHT = 150 
+local CENTER_POS = Vector3.new(0, 1250, 0)
+local BLOCK_SIZE = 4
+local RECT_LENGTH = BLOCK_SIZE * 3 -- Fits 3 normal blocks (12 studs)
+
+local folder = Instance.new("Folder", workspace)
+folder.Name = "RectangularPerimeterWalls"
+
+-- Loop for height
+for yOffset = 0, WALL_HEIGHT, BLOCK_SIZE do
+	-- Increase the angle step based on RECT_LENGTH to prevent excessive overlap
+	local angleStep = (RECT_LENGTH / WALL_RADIUS) * (180 / math.pi)
+
+	for angle = 0, 360, angleStep do
+		local rad = math.rad(angle)
+		local x = math.cos(rad) * WALL_RADIUS
+		local z = math.sin(rad) * WALL_RADIUS
+
+		local part = Instance.new("Part")
+		-- Size is now 12x4x4 (3 blocks long)
+		part.Size = Vector3.new(RECT_LENGTH, BLOCK_SIZE, BLOCK_SIZE)
+		part.Position = CENTER_POS + Vector3.new(x, yOffset, z)
+
+		-- Rotate the part to face the center so they form a clean circle
+		part.CFrame = CFrame.new(part.Position, CENTER_POS + Vector3.new(0, yOffset, 0))
+		part.Anchored = true
+
+		-- Visual settings
+		part.Color = Color3.fromRGB(3, 31, 53)
+		part.Material = Enum.Material.Sand
+		part.CastShadow = false
+
+		part.Parent = folder
+	end
+end
